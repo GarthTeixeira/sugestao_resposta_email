@@ -14,7 +14,7 @@ from scripts.emailProcessor import EmailProcessor
 from scripts.emailCassifier import EmailCassifier
 from scripts.emailResponder import EmailResponder
 from scripts.emailInfoFactory import EmailInfo
-from ia_models import build_ia, APIRequestModel, LocalModel
+from ia_models import build_ia, APIRequestModel, LocalModel, IA_Model
 from dotenv import load_dotenv
 
 import secrets
@@ -28,10 +28,40 @@ app.secret_key = secrets.token_hex(16)
 processor = EmailProcessor()
 #Para usar o classificador local, descomente a linha abaixo
 model_path = project_root / "models" / "email_classifier_pt.pkl"
-classifier = EmailCassifier(model_path=str(model_path))
 responder = EmailResponder(provieder="fireworks-ai", api_key=os.environ.get("HF_TOKEN"))
 
 inicial_model = "openai/gpt-oss-120b" 
+
+# ---- Registry: cada entrada define as chaves necessárias e como criar a config ----
+REGISTRY: list[tuple[set[str], callable]] = [
+    # API/terceiros (HF): exige text + api_key + model (provider é opcional; default "hf")
+    ({"api_key", "model"},
+     lambda d: APIRequestModel(
+         provider=d.get("provider", "hf"),
+         api_key=d["api_key"],
+         model=d["model"],
+     )),
+    # Local: exige text + model_path
+    ({"model_path"},
+     lambda d: LocalModel(model_path=d["model_path"])),
+]
+
+def pick_builder(body: dict):
+    for required_keys, builder in REGISTRY:
+        if required_keys.issubset(body.keys()):
+            return builder
+    raise ValueError("Formato de body não reconhecido pelos registradores.")
+
+def get_request_form_fields(request):
+    autor = request.form.get("autor")
+    assunto = request.form.get("assunto")
+    remetente = request.form.get("remetente")
+    tipo = request.form.get("mensagemInput")
+    
+    return autor, assunto, remetente, tipo
+
+def get_model_attr():
+    return { "model_path": model_path }
 
 @app.route("/")
 def home():
@@ -40,17 +70,10 @@ def home():
 @app.route("/email_form", methods=["GET", "POST"])
 def formulario():
     if request.method == "POST":
-        autor = request.form.get("autor")
-        assunto = request.form.get("assunto")
-        remetente = request.form.get("remetente")
-        tipo = request.form.get("modo")
-        
-        print(f"Modo: {tipo}")
-        print(f"Autor: {autor}")
-        print(f"Assunto: {assunto}")
-        print(f"Remetente: {remetente}")
-        
+        autor, assunto, remetente, tipo = get_request_form_fields(request)
         texto_pre_processado = None
+        
+        model_attrs = get_model_attr()
 
         if tipo == 'upload' and 'arquivo' in request.files:
             arquivo = request.files.get("arquivo")
@@ -62,13 +85,16 @@ def formulario():
             texto_pre_processado = processor.pre_processar_texto(mensagem)
         else:
             raise Exception('Modo inconpativel:')
-
+        
+        builder = pick_builder(model_attrs)
+        info = builder(model_attrs)
+        
         categoria = None
         if texto_pre_processado:
-            categoria = responder.classificar(texto_pre_processado, inicial_model)
+            #categoria = responder.classificar(texto_pre_processado, inicial_model)
             # Para usar o classificador local, descomente a linha abaixo e comente a de cima
-            #categoria = classifier.classificar(texto_pre_processado)
-            
+            categoria = EmailCassifier(info).classificar(texto_pre_processado)
+
         email_info = EmailInfo(
                 autor=autor,
                 remetente=remetente,
@@ -76,7 +102,8 @@ def formulario():
                 corpo=texto_pre_processado
             ).format_info()
         
-        session['resposta_sugerida'] = responder.sugerir_resposta(email_info, categoria, inicial_model)
+        #session['resposta_sugerida'] = responder.sugerir_resposta(email_info, categoria, inicial_model)
+        session['resposta_sugerida'] = "resposta temporária"
         session['email_categoria'] = categoria
         
         return redirect(url_for("resposta"))

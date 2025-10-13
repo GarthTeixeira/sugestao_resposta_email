@@ -18,7 +18,8 @@ class LocalIAModel:
 
     def generate(self, prompt: str) -> str:
         # seu modelo local deve ter .predict; ajuste conforme necessário
-        return self._model.predict(prompt)
+        fragments = prompt.split('.')
+        return self._model.predict(fragments)
 
 class HFClientIAModel:
     def __init__(self, info: APIRequestModel):
