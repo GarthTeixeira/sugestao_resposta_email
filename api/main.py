@@ -14,6 +14,7 @@ from scripts.emailProcessor import EmailProcessor
 from scripts.emailCassifier import EmailCassifier
 from scripts.emailResponder import EmailResponder
 from scripts.emailInfoFactory import EmailInfo
+from ia_models import build_ia, APIRequestModel, LocalModel
 from dotenv import load_dotenv
 
 import secrets
@@ -27,8 +28,8 @@ app.secret_key = secrets.token_hex(16)
 processor = EmailProcessor()
 #Para usar o classificador local, descomente a linha abaixo
 model_path = project_root / "models" / "email_classifier_pt.pkl"
-#classifier = EmailCassifier(model_path=str(model_path))
-responder = EmailResponder(provieder="fireworks-ai", api_key=os.environ.get("HF_API_TOKEN"))
+classifier = EmailCassifier(model_path=str(model_path))
+responder = EmailResponder(provieder="fireworks-ai", api_key=os.environ.get("HF_TOKEN"))
 
 inicial_model = "openai/gpt-oss-120b" 
 
