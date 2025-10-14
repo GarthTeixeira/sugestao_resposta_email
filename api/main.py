@@ -10,10 +10,10 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from flask import Flask, request, render_template, redirect, url_for, flash, session
-from scripts.emailProcessor import EmailProcessor
-from scripts.emailCassifier import EmailCassifier
-from scripts.emailResponder import EmailResponder
-from scripts.emailInfoFactory import EmailInfo
+from scripts.email_processor import EmailProcessor
+from scripts.email_cassifier import EmailCassifier
+from scripts.email_responder import EmailResponder
+from scripts.email_info_factory import EmailInfo
 from ia_models import build_ia, APIRequestModel, LocalModel, IA_Model
 from dotenv import load_dotenv
 

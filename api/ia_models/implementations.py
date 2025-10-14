@@ -1,5 +1,4 @@
 from __future__ import annotations
-from .protocol import IA_Model
 from .types import APIRequestModel, LocalModel
 from typing import TYPE_CHECKING
 
