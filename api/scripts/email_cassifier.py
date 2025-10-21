@@ -19,9 +19,8 @@ class EmailCassifier:
         return False if len(email_text) > max_length else True 
     
     def classificar_por_conteudo_texto(self, email_text:str):
-        """Quebra email em fragmentos e classifica cada um"""
+        """Classifica o e-mail com base no conteúdo usando o modelo IA"""
         resposta_gerada = self.__ia_model.generate(email_text)
-        print(f"Resposta gerada pelo modelo: {resposta_gerada}")
         if isinstance(resposta_gerada, numpy.ndarray):
             contador = Counter(resposta_gerada)
             resposta_gerada = contador.most_common(1)[0][0] 

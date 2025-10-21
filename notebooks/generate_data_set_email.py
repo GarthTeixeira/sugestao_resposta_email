@@ -1,5 +1,97 @@
-import random
+import os, random, re
 import pandas as pd
+random.seed(42)
+
+
+# 1) garantir diretório
+os.makedirs("notebooks", exist_ok=True)
+
+# 2) funções auxiliares para inserir sinais
+def amostrar_hora():
+    return random.choice([
+        "14:00","09:30","16:15","10h","10h30","8:05"
+    ])
+
+def amostrar_data():
+    return random.choice([
+        "12/11/2025","05/10/2025","2025-10-20","31/12/25"
+    ])
+
+def amostrar_ticket():
+    return random.choice([
+        "#12345","INC456789","REQ98765"
+    ])
+
+def amostrar_emoji_social():
+    return random.choice(["🎉","🥳","🍻","🙏","😊","👍","🙌"])
+
+def com_ruido(txt):
+    # injeta variações comuns: kkk, reticências, pontuação, casing
+    v = [
+        txt,
+        txt + " " + amostrar_emoji_social(),
+        txt.replace("á","a").replace("ã","a"),            # ruído de acento
+        re.sub(r"\s+", " ", txt + " ..."),
+        txt.capitalize(),
+        txt.upper()
+    ]
+    return random.choice(v)
+
+# 3) ampliar sobreposição de vocabulário e casos cinzas
+produtivo_hard = [
+    "Obrigado! Segue anexo o contrato e podemos falar às {hora}?",
+    "Parabéns pelo avanço do projeto — precisamos fechar a pauta hoje às {hora}.",
+    "Feliz {evento}! Precisamos confirmar o deploy até {data}.",
+    "Valeu! Atualizei o ticket {ticket}. Pode validar ainda hoje?",
+]
+
+improdutivo_hard = [
+    "Confraternização do time: reunião livre na sexta às {hora} 🍻",
+    "Parabéns pelo trabalho! Sem pendências por agora.",
+    "Obrigado pelo apoio! Nos vemos no coffee break às {hora}.",
+    "Feliz {evento}! Só passando para desejar um ótimo dia " + amostrar_emoji_social(),
+]
+
+eventos = ["aniversário","fim de semana","natal","ano novo","projeto"]
+
+# 4) ao gerar, injete sinais em parte dos exemplos
+def gerar_produtivo():
+    base = random.choice(produtivo_base + produtivo_base_extra + produtivo_hard)
+    txt = base.format(
+        acao=random.choice(produtivo_acao + produtivo_acao_extra),
+        prazo=random.choice(produtivo_prazo + produtivo_prazo_extra),
+        hora=amostrar_hora(),
+        data=amostrar_data(),
+        ticket=amostrar_ticket(),
+        evento=random.choice(eventos)
+    )
+    # 40% dos casos com ruído
+    if random.random() < 0.4:
+        txt = com_ruido(txt)
+    return txt
+
+def gerar_improdutivo():
+    bases = improdutivo_base + improdutivo_base_extra + improdutivo_hard
+    base = random.choice(bases)
+    
+    if "{hora}" in base:
+        txt = base.format(hora=amostrar_hora())
+    else:
+        if "{evento}" in base:
+            txt = base.format(evento=random.choice(eventos))
+        else:
+            txt = base.format(acao=random.choice(improdutivo_acao + improdutivo_acao_extra))
+        # injeta hora/data às vezes (confunde bem!)
+        if random.random() < 0.35:
+            txt += f" às {amostrar_hora()}"
+    if random.random() < 0.2:
+        txt += f" em {amostrar_data()}"
+    if random.random() < 0.15:
+        txt += f" (ref. {amostrar_ticket()})"
+    # 40% de ruído
+    if random.random() < 0.4:
+        txt = com_ruido(txt)
+    return txt
 
 # Novos exemplos para emails produtivos
 produtivo_base_extra = [
@@ -112,29 +204,11 @@ improdutivo_evento += improdutivo_evento_extra
 improdutivo_acao += improdutivo_acao_extra
 
 # Gerar emails
-emails = []
-labels = []
-
-# Gerar 100 emails produtivos
-for _ in range(100):
-    base = random.choice(produtivo_base)
-    acao = random.choice(produtivo_acao)
-    prazo = random.choice(produtivo_prazo)
-    email = base.format(acao=acao, prazo=prazo)
-    emails.append(email)
-    labels.append("produtivo")
-
-# Gerar 100 emails improdutivos
-for _ in range(100):
-    base = random.choice(improdutivo_base)
-    if "{evento}" in base:
-        evento = random.choice(improdutivo_evento)
-        email = base.format(evento=evento)
-    else:
-        acao = random.choice(improdutivo_acao)
-        email = base.format(acao=acao)
-    emails.append(email)
-    labels.append("improdutivo")
+emails, labels = [], []
+for _ in range(1000):
+    emails.append(gerar_produtivo()); labels.append("produtivo")
+for _ in range(1000):
+    emails.append(gerar_improdutivo()); labels.append("improdutivo")
 
 # Criar DataFrame
 df = pd.DataFrame({"email": emails, "label": labels})
