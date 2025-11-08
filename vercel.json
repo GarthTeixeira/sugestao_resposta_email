@@ -9,5 +9,5 @@
       "dest": "api/main.py"
     }
   ],
-  "ignoreCommand": "echo 'Ignorando notebooks, tests, node_modules, __pycache__, pyvenv.cfg'"
+  "ignoreCommand": "echo 'Ignorando my_model, tests, node_modules, __pycache__, pyvenv.cfg'"
 }

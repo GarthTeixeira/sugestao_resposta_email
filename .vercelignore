@@ -1,6 +1,6 @@
 node_modules/
 my_env/
-notebooks/
+my_model/
 tests/
 __pycache__/
 pyvenv.cfg

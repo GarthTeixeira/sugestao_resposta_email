@@ -3,7 +3,7 @@ import pandas as pd, numpy as np, re, random
 random.seed(42)
 np.random.seed(42)
 
-df = pd.read_csv("notebooks/emails_produtivo_improdutivo.csv")
+df = pd.read_csv("my_model/emails_produtivo_improdutivo.csv")
 
 def amostra_hora():
     return random.choice(["09:30","10h","10h30","14:00","16:15","8:05"])
@@ -46,5 +46,5 @@ aug["email"] = aug.apply(lambda r: injeta_sinais(r["email"], r["label"]), axis=1
 df_aug = pd.concat([df, aug], ignore_index=True)
 df_aug = df_aug.sample(frac=1.0, random_state=42).reset_index(drop=True)
 
-df_aug.to_csv("notebooks/emails_produtivo_improdutivo_aug.csv", index=False)
-print("OK: notebooks/emails_produtivo_improdutivo_aug.csv gerado")
+df_aug.to_csv("my_model/emails_produtivo_improdutivo_aug.csv", index=False)
+print("OK: my_model/emails_produtivo_improdutivo_aug.csv gerado")

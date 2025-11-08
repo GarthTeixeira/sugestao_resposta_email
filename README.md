@@ -37,7 +37,7 @@ npm install
 Execute o script responsável pela geração do modelo (ajuste conforme necessário):
 
 ```bash
-python notebooks/generate_data_set_email.py
+python my_model/generate_data_set_email.py
 ```
 
 ## 🤖 5. Gerar Modelo
@@ -45,7 +45,7 @@ python notebooks/generate_data_set_email.py
 Execute também o modelo com a lib papermill, o modelo é necessário para instalar dependencias importantes caso esteja utilizando-o.
 
 ```bash
-papermill notebooks/generate_model.ipynb notebooks/modelo_treinado.ipynb --cwd notebooks
+papermill my_model/generate_model.ipynb my_model/modelo_treinado.ipynb --cwd my_model
 ```
 
 ## 🦚 6. Gerar Estilos

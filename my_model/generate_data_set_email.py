@@ -4,7 +4,7 @@ random.seed(42)
 
 
 # 1) garantir diretório
-os.makedirs("notebooks", exist_ok=True)
+os.makedirs("my_model", exist_ok=True)
 
 # 2) funções auxiliares para inserir sinais
 def amostrar_hora():
@@ -217,7 +217,7 @@ df = pd.DataFrame({"email": emails, "label": labels})
 df = df.sample(frac=1, random_state=42).reset_index(drop=True)
 
 # Salvar CSV
-df.to_csv("notebooks/emails_produtivo_improdutivo.csv", index=False)
+df.to_csv("my_model/emails_produtivo_improdutivo.csv", index=False)
 
 print("Dataset gerado com 200 emails e salvo em 'emails_produtivo_improdutivo.csv'")
 print(df.head())
