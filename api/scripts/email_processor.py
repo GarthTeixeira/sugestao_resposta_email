@@ -64,19 +64,4 @@ class EmailProcessor:
         """Processa texto puro (não de upload)"""
         return self._limpar_texto(texto)
     
-    def extrair_flags(self, texts: list[str]):
-        # X é uma lista/array de textos
-        out = []
-        for txt in texts:
-            t = txt.lower()
-            flags = {
-                "has_time": int(bool(re.search(r"\b\d{1,2}:\d{2}\b", t))),
-                "has_date": int(bool(re.search(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b", t))),
-                "has_ticket": int(bool(re.search(r"(inc|req|chamado|#\d{4,})", t))),
-                "len_lt_60": int(len(t) < 60),
-                "has_action_word": int(bool(re.search(r"\b(pauta|entrega|deadline|anexo|segu[e|ir]|agendar|reuni[aã]o|suporte|sla)\b", t))),
-                "has_social_word": int(bool(re.search(r"\b(parab[eé]ns|felicidades|obrigad[oa]!*$|confraterniza|happy hour|churrasco)\b", t)))
-            }
-            out.append(flags)
-        return out
 
